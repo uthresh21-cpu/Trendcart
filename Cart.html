@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --line: rgba(86, 118, 170, 0.14);
+  --text: #1a2c42;
+  --muted: #697f98;
+  --accent: #1ea7fd;
+  --accent-2: #6d78ff;
+  --danger: #df4f6d;
+  --shadow: 0 18px 44px rgba(45, 79, 128, 0.14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(109, 184, 255, 0.2), transparent 22%),
+    radial-gradient(circle at 82% 18%, rgba(156, 197, 255, 0.18), transparent 18%),
+    linear-gradient(180deg, #f8fbff, #eef4ff 44%, #f4f8ff);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(90,119,163,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,119,163,0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.7), transparent 90%);
+}
+.page {
+  position: relative;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px 20px 42px;
+}
+.hero,
+.item,
+.summary,
+.empty {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.hero {
+  padding: 24px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(242, 246, 255, 0.96));
+}
+.eyebrow {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(30,167,253,0.1);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  margin: 16px 0 10px;
+  font-family: "Syne", sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 0.98;
+}
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 18px;
+  margin-top: 18px;
+}
+.items {
+  display: grid;
+  gap: 16px;
+}
+.item {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+}
+.item img {
+  width: 100%;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.item p {
+  margin: 6px 0;
+  color: var(--muted);
+}
+.actions {
+  display: grid;
+  gap: 10px;
+}
+button,
+a {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 800;
+  text-align: center;
+}
+button {
+  background: #fdf1f4;
+  color: var(--danger);
+  border: 1px solid rgba(223,79,109,0.14);
+}
+a {
+  background: linear-gradient(135deg, var(--accent), #8fd1ff);
+  color: #ffffff;
+}
+.summary {
+  position: sticky;
+  top: 18px;
+  height: fit-content;
+  padding: 20px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+}
+.summary h2 {
+  margin-top: 0;
+  font-family: "Syne", sans-serif;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  color: var(--muted);
+}
+.line strong {
+  color: var(--text);
+}
+.empty {
+  padding: 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .summary { position: static; }
+  .item { grid-template-columns: 1fr; }
+}
+</style>
+<style>
+.home-link {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(86,118,170,0.14);
+  background: rgba(255,255,255,0.94);
+  color: #1a2c42;
+  text-decoration: none;
+  font-weight: 800;
+  box-shadow: 0 18px 44px rgba(45, 79, 128, 0.14);
+}
+</style>
+</head>
+<body>
+<a class="home-link" href="index.html">Home</a>
+<div class="page">
+  <section class="hero">
+    <span class="eyebrow">Cart Review</span>
+    <h1>Your selected items are ready for checkout.</h1>
+    <p>
+      Review your cart, remove anything you do not want, and continue to the payment flow
+      when you are ready to place the order.
+    </p>
+  </section>
+
+  <div class="layout">
+    <div id="items" class="items"></div>
+
+    <div class="summary">
+      <h2>Cart Summary</h2>
+      <div class="line"><span>Checkout</span><strong>Product Order</strong></div>
+      <div class="line"><span>Total</span><strong id="total">Rs. 0</strong></div>
+      <a href="Payment.html">Proceed to Payment</a>
+    </div>
+  </div>
+</div>
+
+<script src="Assests/api.js"></script>
+<script>
+async function loadCart() {
+  const itemsBox = document.getElementById("items");
+  const totalBox = document.getElementById("total");
+
+  try {
+    const items = await TrendCartAPI.getCart();
+
+    if (items.length === 0) {
+      itemsBox.innerHTML = `<div class="empty">Your cart is empty. <a href="Product.html" style="margin-top:12px;display:inline-block;">Shop now</a></div>`;
+      totalBox.textContent = "Rs. 0";
+      return;
+    }
+
+    let total = 0;
+    itemsBox.innerHTML = items.map((item) => {
+      const lineTotal = Number(item.price) * Number(item.quantity);
+      total += lineTotal;
+      return `
+        <div class="item">
+          <img src="${item.image}" alt="${item.name}">
+          <div>
+            <h3>${item.name}</h3>
+            <p>${item.quantity} x ${TrendCartAPI.formatCurrency(item.price)}</p>
+            <strong>${TrendCartAPI.formatCurrency(lineTotal)}</strong>
+          </div>
+          <div class="actions">
+            <button data-remove="${item.id}">Remove</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    totalBox.textContent = TrendCartAPI.formatCurrency(total);
+
+    document.querySelectorAll("[data-remove]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        await TrendCartAPI.removeFromCart(Number(button.dataset.remove));
+        loadCart();
+      });
+    });
+  } catch (error) {
+    if (error.message.includes("login")) {
+      window.location.href = "Login.html";
+      return;
+    }
+    itemsBox.innerHTML = `<div class="empty">${error.message}</div>`;
+  }
+}
+
+loadCart();
+</script>
+</body>
+</html>

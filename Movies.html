@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --panel: rgba(255, 255, 255, 0.92);
+  --line: rgba(86, 118, 170, 0.14);
+  --text: #1a2c42;
+  --muted: #697f98;
+  --accent: #1ea7fd;
+  --accent-2: #6d78ff;
+  --danger: #d94f70;
+  --shadow: 0 18px 44px rgba(45, 79, 128, 0.14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(109, 184, 255, 0.2), transparent 22%),
+    radial-gradient(circle at 82% 18%, rgba(156, 197, 255, 0.18), transparent 18%),
+    linear-gradient(180deg, #f8fbff, #eef4ff 44%, #f4f8ff);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(90,119,163,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,119,163,0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.7), transparent 90%);
+}
+.page {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 22px 20px 42px;
+}
+.hero, .panel, .movie {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.hero {
+  margin-bottom: 18px;
+  padding: 26px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(242, 246, 255, 0.96));
+}
+.eyebrow {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(30,167,253,0.1);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  margin: 16px 0 10px;
+  font-family: "Syne", sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.9rem);
+  line-height: 0.98;
+}
+.hero p {
+  margin: 0;
+  max-width: 760px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+}
+.panel {
+  padding: 22px;
+  border-radius: 26px;
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+}
+.movies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px;
+}
+.movie {
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.98);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.movie:hover { transform: translateY(-4px); }
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 28px;
+  border-radius: 22px;
+  border: 1px dashed rgba(86, 118, 170, 0.24);
+  background: #f7faff;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.movie.selected {
+  border-color: rgba(30,167,253,0.45);
+  box-shadow: 0 0 0 2px rgba(30,167,253,0.12), var(--shadow);
+}
+.movie img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+}
+.movie-content { padding: 16px; }
+.movie-content h3 { margin: 0 0 6px; }
+.movie-rating { color: #ffd978; letter-spacing: 0.08em; }
+.movie-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.movie-actions button,
+.summary button,
+.qty button {
+  border: none;
+  cursor: pointer;
+  border-radius: 14px;
+  font-weight: 800;
+}
+.movie-actions button {
+  flex: 1;
+  padding: 11px 12px;
+}
+.movie-actions .trailer {
+  background: #f7faff;
+  color: var(--text);
+  border: 1px solid rgba(86,118,170,0.14);
+}
+.movie-actions .select {
+  background: linear-gradient(135deg, var(--accent), #8fd1ff);
+  color: #ffffff;
+}
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.chip-group strong {
+  display: block;
+  margin-bottom: 10px;
+}
+.chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.chip {
+  padding: 11px 15px;
+  border-radius: 999px;
+  background: #f7faff;
+  color: var(--text);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.chip:hover { transform: translateY(-1px); }
+.chip.active {
+  background: rgba(30,167,253,0.08);
+  border-color: rgba(30,167,253,0.4);
+}
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.seat {
+  padding: 12px 0;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px solid rgba(86,118,170,0.14);
+  background: #f7faff;
+  color: var(--text);
+  cursor: pointer;
+}
+.seat.selected {
+  background: linear-gradient(135deg, var(--accent), #8fd1ff);
+  color: #ffffff;
+  border-color: rgba(30,167,253,0.45);
+}
+.seat.unavailable {
+  background: rgba(217, 79, 112, 0.1);
+  color: var(--danger);
+  border-color: rgba(217, 79, 112, 0.35);
+  cursor: not-allowed;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.legend .available i {
+  background: #f7faff;
+  border: 1px solid rgba(86,118,170,0.2);
+}
+.legend .selected i {
+  background: linear-gradient(135deg, var(--accent), #8fd1ff);
+}
+.legend .locked i {
+  background: rgba(217, 79, 112, 0.14);
+  border: 1px solid rgba(217, 79, 112, 0.35);
+}
+.snacks {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.snack {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: #f7faff;
+  border: 1px solid rgba(86,118,170,0.1);
+}
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.qty button {
+  width: 34px;
+  height: 34px;
+  background: rgba(30,167,253,0.08);
+  color: var(--text);
+}
+.summary {
+  position: sticky;
+  top: 18px;
+  height: fit-content;
+}
+.summary-card {
+  background: #f7faff;
+  border: 1px solid rgba(86,118,170,0.1);
+  border-radius: 22px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 0;
+  color: var(--muted);
+}
+.line strong {
+  color: var(--text);
+  text-align: right;
+}
+.summary button {
+  width: 100%;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, var(--accent), #8fd1ff);
+  color: #ffffff;
+}
+#status {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f7faff;
+  color: var(--accent-2);
+  border: 1px solid rgba(86,118,170,0.1);
+  min-height: 56px;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 30, 48, 0.45);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal.open { display: flex; }
+.modal-box {
+  background: #ffffff;
+  border: 1px solid rgba(86,118,170,0.14);
+  border-radius: 24px;
+  padding: 18px;
+  width: min(760px, 100%);
+}
+.modal iframe {
+  width: 100%;
+  height: 390px;
+  border: none;
+  border-radius: 16px;
+}
+.modal-close {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, var(--accent), #8fd1ff);
+  color: #ffffff;
+}
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .summary { position: static; }
+}
+</style>
+<style>
+.home-link {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(86,118,170,0.14);
+  background: rgba(255,255,255,0.94);
+  color: #1a2c42;
+  text-decoration: none;
+  font-weight: 800;
+  box-shadow: 0 18px 44px rgba(45, 79, 128, 0.14);
+}
+</style>
+</head>
+<body>
+<a class="home-link" href="index.html">Home</a>
+<div class="page">
+  <div class="hero">
+    <span class="eyebrow">Cinema Flow</span>
+    <h1>Book shows with live seat availability.</h1>
+    <p>
+      Movies now use the backend catalog and session-based seat locks, so booked or reserved
+      seats stay unavailable while you complete checkout.
+    </p>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Select Movie</h2>
+      <div class="movies" id="movies"></div>
+
+      <div class="chip-grid">
+        <div class="chip-group">
+          <strong>Theatre</strong>
+          <div class="chips" id="theatres"></div>
+        </div>
+        <div class="chip-group">
+          <strong>Show Time</strong>
+          <div class="chips" id="times"></div>
+        </div>
+      </div>
+
+      <h2 style="margin-top: 26px;">Select Seats</h2>
+      <div class="seat-grid" id="seats"></div>
+      <div class="legend">
+        <span class="available"><i></i>Available</span>
+        <span class="selected"><i></i>Your seats</span>
+        <span class="locked"><i></i>Locked or booked</span>
+      </div>
+
+      <h2 style="margin-top: 26px;">Snacks</h2>
+      <div class="snacks" id="snacks"></div>
+    </section>
+
+    <aside class="panel summary">
+      <h2>Booking Summary</h2>
+      <div class="summary-card">
+        <div class="line"><span>Movie</span><strong id="summaryMovie">Not selected</strong></div>
+        <div class="line"><span>Theatre</span><strong id="summaryTheatre">PVR</strong></div>
+        <div class="line"><span>Show Time</span><strong id="summaryTime">10AM</strong></div>
+        <div class="line"><span>Seats</span><strong id="summarySeats">0</strong></div>
+        <div class="line"><span>Lock Timer</span><strong id="lockTimer">Not started</strong></div>
+        <div class="line"><span>Snacks</span><strong id="summarySnacks">None</strong></div>
+        <div class="line"><span>Total</span><strong id="summaryTotal">Rs. 0</strong></div>
+      </div>
+      <button id="bookBtn">Proceed To Payment</button>
+      <div id="status">Choose a movie, then lock your seats to continue.</div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="trailerModal">
+  <div class="modal-box">
+    <iframe id="trailerFrame" allowfullscreen></iframe>
+    <button class="modal-close" id="closeTrailer" type="button">Close Trailer</button>
+  </div>
+</div>
+
+<script src="Assests/api.js"></script>
+<script>
+const theatres = ["PVR", "INOX", "AGS", "Sathyam"];
+const showTimes = ["10AM", "2PM", "6PM", "10PM"];
+const snackItems = [
+  { name: "Popcorn", price: 120 },
+  { name: "Coke", price: 80 },
+  { name: "Combo", price: 180 }
+];
+
+const moviesBox = document.getElementById("movies");
+const theatreBox = document.getElementById("theatres");
+const timeBox = document.getElementById("times");
+const seatsBox = document.getElementById("seats");
+const snacksBox = document.getElementById("snacks");
+const statusBox = document.getElementById("status");
+const trailerModal = document.getElementById("trailerModal");
+const trailerFrame = document.getElementById("trailerFrame");
+
+let movies = [];
+let currentUser = null;
+let selectedMovie = null;
+let selectedTheatre = theatres[0];
+let selectedTime = showTimes[0];
+let selectedSeats = [];
+let unavailableSeats = [];
+let snacks = {};
+let currentLockContext = null;
+let lockExpiresAt = null;
+let lockCountdownHandle = null;
+
+function formatCurrency(value) {
+  return TrendCartAPI.formatCurrency(value);
+}
+
+function setStatus(text) {
+  statusBox.textContent = text;
+}
+
+function clearLockCountdown() {
+  if (lockCountdownHandle) {
+    clearInterval(lockCountdownHandle);
+    lockCountdownHandle = null;
+  }
+}
+
+function updateLockCountdownLabel() {
+  const timer = document.getElementById("lockTimer");
+  if (!lockExpiresAt || !selectedSeats.length) {
+    timer.textContent = "Not started";
+    return;
+  }
+
+  const remainingMs = new Date(lockExpiresAt).getTime() - Date.now();
+  if (remainingMs <= 0) {
+    timer.textContent = "Expired";
+    clearLockCountdown();
+    lockExpiresAt = null;
+    loadSeatAvailability().catch(() => {});
+    return;
+  }
+
+  const totalSeconds = Math.ceil(remainingMs / 1000);
+  const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  timer.textContent = `${minutes}:${seconds}`;
+}
+
+function syncLockCountdown(expiresAt) {
+  lockExpiresAt = expiresAt || null;
+  clearLockCountdown();
+  updateLockCountdownLabel();
+
+  if (lockExpiresAt && selectedSeats.length) {
+    lockCountdownHandle = setInterval(updateLockCountdownLabel, 1000);
+  }
+}
+
+function updateSummary() {
+  const snackList = Object.entries(snacks)
+    .filter(([, value]) => value.qty > 0)
+    .map(([name, value]) => `${name} x${value.qty}`);
+  const totalSeatAmount = selectedSeats.length * 180;
+  const totalSnackAmount = Object.values(snacks).reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const total = totalSeatAmount + totalSnackAmount;
+
+  document.getElementById("summaryMovie").textContent = selectedMovie ? selectedMovie.name : "Not selected";
+  document.getElementById("summaryTheatre").textContent = selectedTheatre;
+  document.getElementById("summaryTime").textContent = selectedTime;
+  document.getElementById("summarySeats").textContent = selectedSeats.length ? selectedSeats.join(", ") : "0";
+  document.getElementById("summarySnacks").textContent = snackList.length ? snackList.join(", ") : "None";
+  document.getElementById("summaryTotal").textContent = formatCurrency(total);
+  if (!selectedSeats.length) {
+    syncLockCountdown(null);
+  }
+}
+
+function renderMovies() {
+  if (!movies.length) {
+    moviesBox.innerHTML = `
+      <div class="empty-state">
+        No active movies are available right now. Restart the server once so the default movie catalog can be restored.
+      </div>
+    `;
+    return;
+  }
+
+  moviesBox.innerHTML = movies.map((movie) => `
+    <div class="movie ${selectedMovie && selectedMovie.id === movie.id ? "selected" : ""}">
+      <img src="${movie.image}" alt="${movie.name}">
+      <div class="movie-content">
+        <h3>${movie.name}</h3>
+        <div class="movie-rating">${"★".repeat(movie.rating)}</div>
+        <div class="movie-actions">
+          <button class="trailer" data-trailer="${movie.trailer}" type="button">Trailer</button>
+          <button class="select" data-select="${movie.id}" type="button">Select</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-select]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      await changeShowContext({
+        movie: movies.find((movie) => movie.id === Number(button.dataset.select))
+      });
+      setStatus(`${selectedMovie.name} selected. Choose your show and seats.`);
+    });
+  });
+
+  document.querySelectorAll("[data-trailer]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      trailerFrame.src = button.dataset.trailer;
+      trailerModal.classList.add("open");
+    });
+  });
+}
+
+function renderChips(container, values, selectedValue, onSelect) {
+  container.innerHTML = values.map((value) => `
+    <button class="chip ${value === selectedValue ? "active" : ""}" data-value="${value}" type="button">${value}</button>
+  `).join("");
+
+  container.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", async () => {
+      await onSelect(chip.dataset.value);
+      renderChips(container, values, chip.dataset.value, onSelect);
+      updateSummary();
+    });
+  });
+}
+
+function renderSeats() {
+  seatsBox.innerHTML = "";
+  for (let index = 1; index <= 24; index += 1) {
+    const seatNo = `S${index}`;
+    const seat = document.createElement("button");
+    seat.type = "button";
+    const unavailable = unavailableSeats.includes(seatNo);
+    seat.className = `seat ${selectedSeats.includes(seatNo) ? "selected" : ""} ${unavailable ? "unavailable" : ""}`.trim();
+    seat.textContent = seatNo;
+    seat.disabled = unavailable;
+    seat.addEventListener("click", async () => {
+      await toggleSeat(seatNo);
+    });
+    seatsBox.appendChild(seat);
+  }
+}
+
+function renderSnacks() {
+  snacksBox.innerHTML = snackItems.map((snack) => {
+    const qty = snacks[snack.name]?.qty || 0;
+    return `
+      <div class="snack">
+        <div>
+          <strong>${snack.name}</strong>
+          <div>${formatCurrency(snack.price)}</div>
+        </div>
+        <div class="qty">
+          <button data-snack-minus="${snack.name}" type="button">-</button>
+          <span>${qty}</span>
+          <button data-snack-plus="${snack.name}" type="button">+</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  document.querySelectorAll("[data-snack-minus]").forEach((button) => {
+    button.addEventListener("click", () => changeSnackQty(button.dataset.snackMinus, -1));
+  });
+
+  document.querySelectorAll("[data-snack-plus]").forEach((button) => {
+    button.addEventListener("click", () => changeSnackQty(button.dataset.snackPlus, 1));
+  });
+}
+
+function changeSnackQty(name, change) {
+  const item = snackItems.find((snack) => snack.name === name);
+  if (!snacks[name]) {
+    snacks[name] = { price: item.price, qty: 0 };
+  }
+  snacks[name].qty = Math.max(0, snacks[name].qty + change);
+  renderSnacks();
+  updateSummary();
+}
+
+async function loadSeatAvailability() {
+  if (!selectedMovie || !currentUser) {
+    unavailableSeats = [];
+    renderSeats();
+    return;
+  }
+
+  const data = await TrendCartAPI.getMovieSeatAvailability(selectedMovie.id, {
+    theatre: selectedTheatre,
+    time: selectedTime
+  });
+
+  unavailableSeats = [...new Set([...(data.bookedSeats || []), ...(data.lockedSeats || [])])];
+  selectedSeats = (data.mine || []).slice().sort((left, right) => Number(left.slice(1)) - Number(right.slice(1)));
+  currentLockContext = {
+    movieId: selectedMovie.id,
+    theatre: selectedTheatre,
+    time: selectedTime
+  };
+  syncLockCountdown(data.expiresAt || null);
+  renderSeats();
+  updateSummary();
+}
+
+async function releaseCurrentLocks() {
+  if (!currentUser || !currentLockContext) {
+    return;
+  }
+
+  try {
+    await TrendCartAPI.syncMovieSeatLocks({
+      movieId: currentLockContext.movieId,
+      theatre: currentLockContext.theatre,
+      time: currentLockContext.time,
+      seats: []
+    });
+  } catch {
+    return;
+  }
+}
+
+async function changeShowContext({ movie = selectedMovie, theatre = selectedTheatre, time = selectedTime } = {}) {
+  const contextChanged =
+    (selectedMovie && movie && selectedMovie.id !== movie.id) ||
+    selectedTheatre !== theatre ||
+    selectedTime !== time;
+
+  if (contextChanged) {
+    await releaseCurrentLocks();
+    selectedSeats = [];
+    unavailableSeats = [];
+    syncLockCountdown(null);
+  }
+
+  selectedMovie = movie;
+  selectedTheatre = theatre;
+  selectedTime = time;
+
+  renderMovies();
+  await loadSeatAvailability();
+  updateSummary();
+}
+
+async function toggleSeat(seatNo) {
+  if (!currentUser) {
+    window.location.href = "Login.html";
+    return;
+  }
+
+  if (!selectedMovie) {
+    setStatus("Please select a movie first.");
+    return;
+  }
+
+  const nextSeats = selectedSeats.includes(seatNo)
+    ? selectedSeats.filter((value) => value !== seatNo)
+    : [...selectedSeats, seatNo];
+
+  try {
+    const data = await TrendCartAPI.syncMovieSeatLocks({
+      movieId: selectedMovie.id,
+      theatre: selectedTheatre,
+      time: selectedTime,
+      seats: nextSeats
+    });
+    unavailableSeats = [...new Set([...(data.bookedSeats || []), ...(data.lockedSeats || [])])];
+    selectedSeats = (data.mine || []).slice().sort((left, right) => Number(left.slice(1)) - Number(right.slice(1)));
+    syncLockCountdown(data.expiresAt || null);
+    renderSeats();
+    updateSummary();
+    setStatus(selectedSeats.length ? "Seats locked for your session. Complete payment before the countdown ends." : "Seat lock released.");
+  } catch (error) {
+    setStatus(error.message);
+    await loadSeatAvailability();
+  }
+}
+
+document.getElementById("closeTrailer").addEventListener("click", () => {
+  trailerFrame.src = "";
+  trailerModal.classList.remove("open");
+});
+
+window.addEventListener("beforeunload", () => {
+  clearLockCountdown();
+});
+
+document.getElementById("bookBtn").addEventListener("click", async () => {
+  if (!currentUser) {
+    window.location.href = "Login.html";
+    return;
+  }
+
+  if (!selectedMovie) {
+    setStatus("Please select a movie.");
+    return;
+  }
+
+  if (selectedSeats.length === 0) {
+    setStatus("Please lock at least one seat.");
+    return;
+  }
+
+  try {
+    await loadSeatAvailability();
+    if (!selectedSeats.length) {
+      setStatus("Your seat lock expired. Please select seats again.");
+      return;
+    }
+
+    const snackList = Object.entries(snacks)
+      .filter(([, value]) => value.qty > 0)
+      .map(([name, value]) => `${name} x${value.qty}`);
+    const snackAmount = Object.values(snacks).reduce((sum, value) => sum + (value.price * value.qty), 0);
+    const total = (selectedSeats.length * 180) + snackAmount;
+
+    TrendCartAPI.setPendingPayment({
+      type: "movie",
+      title: selectedMovie.name,
+      subtitle: `${selectedTheatre} - ${selectedTime}`,
+      amount: total,
+      movieId: selectedMovie.id,
+      movie: selectedMovie.name,
+      theatre: selectedTheatre,
+      time: selectedTime,
+      seats: selectedSeats,
+      snacks: snackList,
+      items: [
+        `Seats: ${selectedSeats.join(", ")}`,
+        ...(snackList.length ? snackList : [])
+      ]
+    });
+
+    window.location.href = "Payment.html?type=movie";
+  } catch (error) {
+    setStatus(error.message);
+  }
+});
+
+async function init() {
+  try {
+    const session = await TrendCartAPI.getCurrentUser();
+    currentUser = session.user;
+  } catch {
+    currentUser = null;
+  }
+
+  movies = await TrendCartAPI.listMovies();
+  selectedMovie = movies[0] || null;
+  renderMovies();
+  if (!movies.length) {
+    setStatus("No movies are active right now. Restart the server to restore the default movie list.");
+    return;
+  }
+  renderChips(theatreBox, theatres, selectedTheatre, async (value) => {
+    await changeShowContext({ theatre: value });
+  });
+  renderChips(timeBox, showTimes, selectedTime, async (value) => {
+    await changeShowContext({ time: value });
+  });
+  renderSnacks();
+  await loadSeatAvailability();
+  updateSummary();
+  setStatus(currentUser
+    ? "Pick your seats. Locked seats stay reserved for your session before payment."
+    : "Login first if you want to lock seats and continue to payment.");
+}
+
+init().catch((error) => {
+  setStatus(error.message || "Unable to load the movie experience.");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Details</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --line: rgba(86, 118, 170, 0.14);
+  --text: #1a2c42;
+  --muted: #697f98;
+  --accent: #1ea7fd;
+  --accent-2: #6d78ff;
+  --shadow: 0 18px 44px rgba(45, 79, 128, 0.14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(109, 184, 255, 0.2), transparent 22%),
+    radial-gradient(circle at 82% 18%, rgba(156, 197, 255, 0.18), transparent 18%),
+    linear-gradient(180deg, #f8fbff, #eef4ff 44%, #f4f8ff);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(90,119,163,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,119,163,0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.7), transparent 90%);
+}
+.page {
+  position: relative;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px 20px 42px;
+}
+.hero,
+.panel {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.hero {
+  margin-bottom: 18px;
+  padding: 24px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(242, 246, 255, 0.96));
+}
+.eyebrow {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(30,167,253,0.1);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  margin: 16px 0 10px;
+  font-family: "Syne", sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 0.98;
+}
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.panel {
+  border-radius: 26px;
+  padding: 22px;
+  background: rgba(255, 255, 255, 0.92);
+}
+img {
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.tag {
+  display: inline-block;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(30,167,253,0.1);
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.details h1 {
+  margin: 14px 0 10px;
+  font-family: "Syne", sans-serif;
+}
+.details p {
+  color: var(--muted);
+  line-height: 1.75;
+}
+.price {
+  font-family: "Syne", sans-serif;
+  font-size: 2rem;
+  margin: 18px 0 8px;
+}
+.rating {
+  color: #ffd978;
+  letter-spacing: 0.08em;
+}
+label {
+  display: block;
+  margin: 18px 0 8px;
+  font-weight: 700;
+}
+input {
+  width: 100%;
+  max-width: 180px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(86,118,170,0.14);
+  background: #f7faff;
+  color: var(--text);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+button,
+a {
+  display: inline-block;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 800;
+}
+button {
+  background: linear-gradient(135deg, var(--accent), #8fd1ff);
+  color: #ffffff;
+}
+a,
+button.secondary {
+  background: #f7faff;
+  color: var(--text);
+  border: 1px solid rgba(86,118,170,0.14);
+}
+#message {
+  margin-top: 16px;
+  color: var(--accent-2);
+}
+@media (max-width: 860px) {
+  .container { grid-template-columns: 1fr; }
+}
+</style>
+<style>
+.home-link {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(86,118,170,0.14);
+  background: rgba(255,255,255,0.94);
+  color: #1a2c42;
+  text-decoration: none;
+  font-weight: 800;
+  box-shadow: 0 18px 44px rgba(45, 79, 128, 0.14);
+}
+</style>
+</head>
+<body>
+<a class="home-link" href="index.html">Home</a>
+<div class="page">
+  <section class="hero">
+    <span class="eyebrow">Product Insight</span>
+    <h1>Review the item before checkout.</h1>
+    <p>
+      Check the product, adjust quantity, add it to the cart, or go directly into the
+      payment flow from this detail screen.
+    </p>
+  </section>
+
+  <div class="container">
+    <div class="panel">
+      <img id="image" alt="Product image">
+    </div>
+
+    <div class="panel details">
+      <span class="tag" id="category">Loading...</span>
+      <h1 id="name">Loading...</h1>
+      <p id="description"></p>
+      <div class="price" id="price"></div>
+      <div class="rating" id="rating"></div>
+
+      <label for="quantity">Quantity</label>
+      <input id="quantity" type="number" min="1" value="1">
+
+      <div class="actions">
+        <button id="addBtn">Add to Cart</button>
+        <button id="buyBtn" class="secondary">Buy Now</button>
+        <a href="Cart.html">Go to Cart</a>
+      </div>
+
+      <div id="message"></div>
+    </div>
+  </div>
+</div>
+
+<script src="Assests/api.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const productId = Number(params.get("id"));
+const messageBox = document.getElementById("message");
+
+async function loadProduct() {
+  try {
+    const product = await TrendCartAPI.getProduct(productId);
+    document.getElementById("image").src = product.image;
+    document.getElementById("name").textContent = product.name;
+    document.getElementById("category").textContent = product.category;
+    document.getElementById("description").textContent = product.description;
+    document.getElementById("price").textContent = TrendCartAPI.formatCurrency(product.price);
+    document.getElementById("rating").textContent = "Rating: " + "★".repeat(product.rating);
+
+    document.getElementById("addBtn").addEventListener("click", async () => {
+      const quantity = Math.max(1, Number(document.getElementById("quantity").value || 1));
+      try {
+        await TrendCartAPI.addToCart(product.id, quantity);
+        messageBox.textContent = "Item added to cart successfully.";
+      } catch (error) {
+        if (error.message.includes("login")) {
+          window.location.href = "Login.html";
+          return;
+        }
+        messageBox.textContent = error.message;
+      }
+    });
+
+    document.getElementById("buyBtn").addEventListener("click", async () => {
+      const quantity = Math.max(1, Number(document.getElementById("quantity").value || 1));
+      try {
+        const { user } = await TrendCartAPI.getCurrentUser();
+        if (!user) {
+          window.location.href = "Login.html";
+          return;
+        }
+
+        await TrendCartAPI.addToCart(product.id, quantity);
+        window.location.href = "Payment.html?type=product";
+      } catch (error) {
+        if (error.message.includes("login")) {
+          window.location.href = "Login.html";
+          return;
+        }
+        messageBox.textContent = error.message;
+      }
+    });
+  } catch (error) {
+    document.querySelector(".container").innerHTML = `<div class="panel">${error.message}</div>`;
+  }
+}
+
+loadProduct();
+</script>
+</body>
+</html>

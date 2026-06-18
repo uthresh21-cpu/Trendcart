@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrendCart Payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(109, 184, 255, 0.2), transparent 22%),
+    radial-gradient(circle at 82% 18%, rgba(156, 197, 255, 0.18), transparent 18%),
+    linear-gradient(180deg, #f8fbff, #eef4ff 44%, #f4f8ff);
+  min-height: 100vh;
+  color: #1a2c42;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(90,119,163,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,119,163,0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.7), transparent 90%);
+}
+.page {
+  position: relative;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 28px 20px 42px;
+}
+.hero,
+.panel {
+  border: 1px solid rgba(86, 118, 170, 0.14);
+  border-radius: 28px;
+  box-shadow: 0 18px 44px rgba(45, 79, 128, 0.14);
+}
+.hero {
+  margin-bottom: 22px;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(242, 246, 255, 0.96));
+}
+.hero h1 {
+  margin: 16px 0 10px;
+  font-family: "Syne", sans-serif;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 0.98;
+}
+.hero p {
+  margin: 0;
+  max-width: 760px;
+  color: #697f98;
+  line-height: 1.75;
+}
+.badge {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(30,167,253,0.1);
+  color: #1ea7fd;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 22px;
+}
+.panel {
+  background: rgba(255, 255, 255, 0.92);
+  padding: 24px;
+  backdrop-filter: blur(16px);
+}
+.panel h2 {
+  margin-top: 0;
+  font-family: "Syne", sans-serif;
+}
+.summary-card,
+.payment-card {
+  background: #f7faff;
+  border: 1px solid rgba(86, 118, 170, 0.1);
+  border-radius: 22px;
+  padding: 18px;
+  margin-top: 14px;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  color: #697f98;
+}
+.line strong {
+  color: #1a2c42;
+  text-align: right;
+}
+.big {
+  font-size: 34px;
+  font-weight: 700;
+  font-family: "Syne", sans-serif;
+}
+button {
+  display: inline-block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+button.primary {
+  background: linear-gradient(135deg, #1ea7fd, #8fd1ff);
+  color: #ffffff;
+}
+button.secondary {
+  background: #f7faff;
+  color: #1a2c42;
+  border: 1px solid rgba(86,118,170,0.14);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.note,
+#message {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #f7faff;
+  color: #697f98;
+  line-height: 1.7;
+}
+#message.error {
+  color: #c23d61;
+  background: rgba(255, 242, 245, 0.96);
+}
+#message.success {
+  color: #14845d;
+  background: rgba(239, 255, 246, 0.96);
+}
+ul {
+  padding-left: 18px;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<style>
+.home-link {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(86,118,170,0.14);
+  background: rgba(255,255,255,0.94);
+  color: #1a2c42;
+  text-decoration: none;
+  font-weight: 800;
+  box-shadow: 0 18px 44px rgba(45, 79, 128, 0.14);
+}
+</style>
+</head>
+<body>
+<a class="home-link" href="index.html">Home</a>
+<div class="page">
+  <section class="hero">
+    <span class="badge">TrendCart Razorpay Checkout</span>
+    <h1>Complete your payment securely.</h1>
+    <p>
+      Razorpay is the only payment method in this flow. Once payment is verified, your product
+      order, food order, or movie ticket is saved instantly.
+    </p>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Order Summary</h2>
+      <div id="summary">Loading payment details...</div>
+    </section>
+
+    <section class="panel">
+      <h2>Payment</h2>
+      <div class="payment-card">
+        <div class="line"><span>Gateway</span><strong>Razorpay</strong></div>
+        <div class="line"><span>Status</span><strong id="razorpayStatus">Checking...</strong></div>
+        <div class="line"><span>Payable amount</span><strong id="amount" class="big">Rs. 0</strong></div>
+        <div class="line"><span>Mode</span><strong id="modeLabel">Checking...</strong></div>
+      </div>
+      <button class="primary" id="razorpayBtn" disabled>Pay With Razorpay</button>
+      <button class="secondary" id="cancelBtn">Cancel Payment</button>
+      <div class="note" id="modeNote">Checking payment gateway status...</div>
+      <div id="message"></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="Assests/api.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const type = params.get("type") || "product";
+const summaryBox = document.getElementById("summary");
+const amountBox = document.getElementById("amount");
+const messageBox = document.getElementById("message");
+const razorpayBtn = document.getElementById("razorpayBtn");
+const razorpayStatus = document.getElementById("razorpayStatus");
+const modeLabel = document.getElementById("modeLabel");
+const modeNote = document.getElementById("modeNote");
+let paymentData = null;
+
+function setMessage(text, type = "") {
+  messageBox.textContent = text;
+  messageBox.className = type ? type : "";
+  if (type) {
+    messageBox.classList.add(type);
+  }
+}
+
+async function buildProductPayment() {
+  const items = await TrendCartAPI.getCart();
+  if (!items.length) {
+    throw new Error("Your cart is empty.");
+  }
+
+  const total = items.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+  return {
+    type: "product",
+    title: "Shopping Checkout",
+    subtitle: `${items.length} cart item(s) ready for payment`,
+    amount: total,
+    items: items.map((item) => `${item.name} x ${item.quantity}`)
+  };
+}
+
+function renderSummary(data) {
+  const items = Array.isArray(data.items) && data.items.length
+    ? `<ul>${data.items.map((item) => `<li>${item}</li>`).join("")}</ul>`
+    : "";
+
+  summaryBox.innerHTML = `
+    <div class="summary-card">
+      <div class="line"><span>Category</span><strong>${data.type.toUpperCase()}</strong></div>
+      <div class="line"><span>Title</span><strong>${data.title}</strong></div>
+      <div class="line"><span>Details</span><strong>${data.subtitle || "-"}</strong></div>
+      <div class="line"><span>Total</span><strong class="big">${TrendCartAPI.formatCurrency(data.amount)}</strong></div>
+      ${items}
+    </div>
+  `;
+
+  amountBox.textContent = TrendCartAPI.formatCurrency(data.amount);
+}
+
+async function finalizeSuccess(paymentReference = "") {
+  if (type === "product") {
+    const result = await TrendCartAPI.placeOrder("Razorpay", paymentReference);
+    window.location.href = `success.html?type=product&id=${result.orderId}`;
+    return;
+  }
+
+  if (type === "food") {
+    const result = await TrendCartAPI.orderFood(
+      paymentData.foodItemId,
+      paymentData.quantity || 1,
+      paymentReference
+    );
+    TrendCartAPI.clearPendingPayment();
+    window.location.href = `success.html?type=food&id=${result.orderId}`;
+    return;
+  }
+
+  if (type === "movie") {
+    const result = await TrendCartAPI.saveMovieTicket({
+      movieId: paymentData.movieId,
+      movie: paymentData.movie,
+      theatre: paymentData.theatre,
+      time: paymentData.time,
+      seats: paymentData.seats || [],
+      snacks: paymentData.snacks || [],
+      price: paymentData.amount,
+      paymentReference,
+      date: new Date().toLocaleString()
+    });
+    TrendCartAPI.clearPendingPayment();
+    window.location.href = `Ticketview.html?id=${result.ticketId}`;
+  }
+}
+
+async function openRazorpayCheckout() {
+  try {
+    setMessage("Creating Razorpay order...", "success");
+    const order = await TrendCartAPI.createRazorpayOrder({
+      amount: paymentData.amount,
+      type
+    });
+
+    const options = {
+      key: order.keyId,
+      amount: order.amount,
+      currency: order.currency,
+      name: "TrendCart",
+      description: `${paymentData.title} payment`,
+      order_id: order.orderId,
+      handler: async function (response) {
+        try {
+          setMessage("Verifying payment...", "success");
+          const verification = await TrendCartAPI.verifyRazorpayPayment(response);
+          await finalizeSuccess(verification.paymentReference);
+        } catch (error) {
+          setMessage(error.message, "error");
+        }
+      },
+      theme: {
+        color: "#1ea7fd"
+      }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.on("payment.failed", function (response) {
+      setMessage(response.error.description || "Razorpay payment failed.", "error");
+    });
+    rzp.open();
+  } catch (error) {
+    setMessage(error.message, "error");
+  }
+}
+
+async function loadPayment() {
+  try {
+    const serverInfo = await TrendCartAPI.getServerInfo();
+    razorpayStatus.textContent = serverInfo.razorpayEnabled
+      ? `${serverInfo.razorpayMode === "live" ? "Live" : "Test"} gateway ready`
+      : "Not configured";
+    modeLabel.textContent = serverInfo.razorpayMode === "live" ? "Live mode" : "Test mode";
+    razorpayBtn.disabled = !serverInfo.razorpayEnabled;
+    modeNote.textContent = serverInfo.razorpayEnabled
+      ? "Your payment is processed through Razorpay and saved only after verification."
+      : "Add valid Razorpay keys in .env to enable checkout.";
+
+    if (type === "product") {
+      paymentData = await buildProductPayment();
+    } else {
+      paymentData = TrendCartAPI.getPendingPayment();
+      if (!paymentData || paymentData.type !== type) {
+        throw new Error("Payment details not found. Please try again.");
+      }
+    }
+
+    renderSummary(paymentData);
+  } catch (error) {
+    if (error.message.includes("login")) {
+      window.location.href = "Login.html";
+      return;
+    }
+    setMessage(error.message, "error");
+    razorpayBtn.disabled = true;
+  }
+}
+
+razorpayBtn.addEventListener("click", openRazorpayCheckout);
+
+document.getElementById("cancelBtn").addEventListener("click", () => {
+  TrendCartAPI.clearPendingPayment();
+  window.location.href = "Error.html?message=Payment cancelled by user.";
+});
+
+loadPayment();
+</script>
+</body>
+</html>
